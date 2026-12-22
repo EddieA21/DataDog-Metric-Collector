@@ -1,12 +1,8 @@
 package com.venu.Metricscollector.service;
 
-import java.util.List;
-
-import org.springframework.stereotype.Service;
-
-import com.venu.Metricscollector.repository.MetricLogRepository;
 import com.venu.Metricscollector.model.MetricLog;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.venu.Metricscollector.repository.MetricLogRepository;
+import com.venu.Metricscollector.datadog.DatadogLogClient;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,11 +10,18 @@ import java.util.List;
 @Service
 public class MetricService {
 
-    @Autowired
-    private MetricLogRepository metricRepository;
+    private final MetricLogRepository metricRepository;
+    private final DatadogLogClient datadogLogClient;
+
+    public MetricService(MetricLogRepository metricRepository, DatadogLogClient datadogLogClient) {
+        this.metricRepository = metricRepository;
+        this.datadogLogClient = datadogLogClient;
+    }
 
     public List<MetricLog> saveAllMetrics(List<MetricLog> metrics) {
-        return metricRepository.saveAll(metrics);
+        List<MetricLog> savedMetrics = metricRepository.saveAll(metrics);
+        datadogLogClient.publish(savedMetrics);
+        return savedMetrics;
     }
 
     public List<MetricLog> getAllMetrics() {
@@ -37,23 +40,23 @@ public class MetricService {
         return metricRepository.findByMessageContainingIgnoreCase(message);
     }
 
-    public List<MetricLog> getByTimestamp(Long timestamp) {
+    public List<MetricLog> getByTimestamp(long timestamp) {
         return metricRepository.findByTimestamp(timestamp);
     }
 
-    public List<MetricLog> getByTimestampRange(Long start, Long end) {
+    public List<MetricLog> getByTimestampRange(long start, long end) {
         return metricRepository.findByTimestampBetween(start, end);
     }
 
-    public List<MetricLog> getByStartTimestamp(Long start) {
+    public List<MetricLog> getByStartTimestamp(long start) {
         return metricRepository.findByTimestampGreaterThanEqual(start);
     }
 
-    public List<MetricLog> getByEndTimestamp(Long end) {
+    public List<MetricLog> getByEndTimestamp(long end) {
         return metricRepository.findByTimestampLessThanEqual(end);
     }
 
-	public List<MetricLog> findByType(String type) {
-		return metricRepository.findByType(type);
-	}
+    public List<MetricLog> findByType(String type) {
+        return metricRepository.findByType(type);
+    }
 }

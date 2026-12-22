@@ -7,9 +7,9 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class AppConfig {
-	@Bean
-	public HttpClient getHttpClient() {
-	    return HttpClient.newHttpClient();
-	}
+    @Bean
+    public HttpClient getHttpClient() {
+        return HttpClient.newHttpClient();
+    }
 
 }

@@ -2,19 +2,22 @@ package com.venu.Metricscollector.controller;
 
 import com.venu.Metricscollector.model.MetricLog;
 import com.venu.Metricscollector.service.MetricService;
-
-import lombok.extern.slf4j.Slf4j;
-
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
 @RestController
-@Slf4j
 @RequestMapping("/api/metrics")
 public class MetricLogController {
+
+    private static final Logger log = LoggerFactory.getLogger(MetricLogController.class);
 
     private final MetricService metricService;
 
@@ -23,13 +26,13 @@ public class MetricLogController {
     }
 
     @PostMapping
-    public ResponseEntity<List<MetricLog>> saveMetrics(@RequestBody List<MetricLog> metrics) {
+    public ResponseEntity<List<MetricLog>> saveMetrics(@RequestBody @Valid @NotEmpty List<@Valid MetricLog> metrics) {
         long timestamp = System.currentTimeMillis();
         for (MetricLog metric : metrics) {
             metric.setTimestamp(timestamp);
         }
         List<MetricLog> savedMetrics = metricService.saveAllMetrics(metrics);
-        log.info("Saved Metrics: {}", savedMetrics);
+        log.info("Saved {} metric log record(s)", savedMetrics.size());
         return ResponseEntity.status(HttpStatus.CREATED).body(savedMetrics);
     }
 
@@ -57,6 +60,10 @@ public class MetricLogController {
     public ResponseEntity<List<MetricLog>> getMetricsByTimestampRange(
             @RequestParam(required = false) Long start,
             @RequestParam(required = false) Long end) {
+
+        if (start != null && end != null && start > end) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "start must be less than or equal to end");
+        }
 
         List<MetricLog> results;
 

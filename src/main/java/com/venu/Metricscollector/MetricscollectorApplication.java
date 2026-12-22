@@ -8,8 +8,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 public class MetricscollectorApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(MetricscollectorApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(MetricscollectorApplication.class, args);
+    }
 
 }
