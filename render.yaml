@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: metricscollector
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: SPRING_JPA_DATABASE_PLATFORM
+        value: org.hibernate.dialect.MySQLDialect
+      - key: METRICS_SERVICE_TOKEN
+        sync: false
+      - key: DATADOG_SITE
+        value: datadoghq.com

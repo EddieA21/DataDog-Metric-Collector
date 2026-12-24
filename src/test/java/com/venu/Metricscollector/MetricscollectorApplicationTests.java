@@ -37,6 +37,7 @@ class MetricscollectorApplicationTests {
 	@Test
 	void storesAndReturnsMetricLogs() throws Exception {
 		MvcResult result = mockMvc.perform(post("/api/metrics")
+					.header("X-Service-Token", "test-metrics-service-token-long-enough-for-test")
 					.contentType(MediaType.APPLICATION_JSON)
 					.content("[{\"source\":\"checkout\",\"type\":\"counter\",\"level\":\"info\",\"message\":\"order created\",\"timestamp\":1}]"))
 				.andExpect(status().isCreated())
@@ -46,7 +47,8 @@ class MetricscollectorApplicationTests {
 		Number timestamp = JsonPath.read(result.getResponse().getContentAsString(), "$[0].timestamp");
 		assertTrue(timestamp.longValue() > 1);
 
-		mockMvc.perform(get("/api/metrics/source/checkout"))
+		mockMvc.perform(get("/api/metrics/source/checkout")
+					.header("X-Service-Token", "test-metrics-service-token-long-enough-for-test"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[0].message").value("order created"));
 	}
@@ -54,8 +56,31 @@ class MetricscollectorApplicationTests {
 	@Test
 	void rejectsInvalidMetricLogs() throws Exception {
 		mockMvc.perform(post("/api/metrics")
+					.header("X-Service-Token", "test-metrics-service-token-long-enough-for-test")
 					.contentType(MediaType.APPLICATION_JSON)
 					.content("[{\"source\":\"\",\"type\":\"counter\",\"level\":\"info\",\"message\":\"missing source\"}]"))
 				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void rejectsRequestsWithoutTheServiceToken() throws Exception {
+		mockMvc.perform(get("/api/metrics"))
+				.andExpect(status().isUnauthorized());
+
+		mockMvc.perform(post("/api/metrics")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content("[{\"source\":\"checkout\",\"type\":\"event\",\"level\":\"info\",\"message\":\"unauthorized\"}]"))
+				.andExpect(status().isUnauthorized());
+
+		mockMvc.perform(get("/api/metrics")
+					.header("X-Service-Token", "incorrect-shared-token-value-long-enough"))
+				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void healthCheckDoesNotRequireTheServiceToken() throws Exception {
+		mockMvc.perform(get("/health"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("UP"));
 	}
 }
